@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lector Automático de Sudokus con CNN</title>
+    <style>
+        body {
+            background: #0a0a0a;
+            color: #e9e9e9;
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #00315c, #001420);
+            border-bottom: 1px solid #072436;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2rem;
+            color: #6cc9ff;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: auto;
+            padding-top: 30px;
+        }
+
+        section {
+            background: #121212;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid #1f1f1f;
+            box-shadow: 0 0 10px #000;
+            transition: 0.3s;
+        }
+
+        section:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px #000;
+        }
+
+        h2 {
+            color: #4aa8ff;
+            margin-top: 0;
+        }
+
+        ul li {
+            margin-bottom: 6px;
+        }
+
+        code {
+            background: #0e293d;
+            padding: 2px 5px;
+            border-radius: 4px;
+            color: #ffdd78;
+        }
+
+        img {
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+            box-shadow: 0 0 10px #000;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+            font-size: 14px;
+            color: #777;
+            border-top: 1px solid #1b1b1b;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Lector Automático de Sudokus usando Visión Artificial y CNN</h1>
+</header>
+
+<div class="container">
+
+    <section>
+        <h2>Introducción</h2>
+        <p>
+            Este proyecto implementa un sistema capaz de recibir una fotografía real de un tablero de Sudoku,
+            detectar automáticamente los números escritos, resolver el rompecabezas y escribir la solución sobre
+            la misma imagen final.
+        </p>
+        <p>
+            Para esto se combinan técnicas de visión por computadora junto con una red neuronal convolucional
+            entrenada con el dataset MNIST.
+        </p>
+    </section>
+
+    <section>
+        <h2>Ejemplo de Entrada</h2>
+        <p>Este es un Sudoku real capturado desde una imagen:</p>
+        <img src="sudoku.png" alt="Sudoku original">
+    </section>
+
+    <section>
+        <h2>Resultado Final</h2>
+        <p>
+            Tras el procesamiento completo y reconocimiento de dígitos, se obtiene el siguiente resultado visual:
+        </p>
+        <img src="resultado_sudoku.png" alt="Sudoku resuelto">
+    </section>
+
+    <section>
+        <h2>Objetivo del sistema</h2>
+        <ul>
+            <li>Detectar el tablero de Sudoku en una imagen real.</li>
+            <li>Corregir la perspectiva usando una transformación “warp”.</li>
+            <li>Identificar las 81 celdas del tablero.</li>
+            <li>Reconocer dígitos escritos a mano con una CNN.</li>
+            <li>Resolver el Sudoku con un algoritmo de backtracking.</li>
+            <li>Dibujar el resultado en la imagen original.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Modelo de Red Neuronal CNN</h2>
+        <p>La arquitectura diseñada para identificar cada dígito consta de:</p>
+        <ol>
+            <li>Entrada: <code>28×28×1</code></li>
+            <li>Conv2D (32 filtros, 3×3, ReLU)</li>
+            <li>MaxPooling (2×2)</li>
+            <li>Conv2D (64 filtros, 3×3, ReLU)</li>
+            <li>MaxPooling (2×2)</li>
+            <li>Flatten</li>
+            <li>Densa (128 neuronas, ReLU)</li>
+            <li>Salida Softmax (10 neuronas → dígitos 0–9)</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>Hiperparámetros del modelo</h2>
+        <ul>
+            <li>Optimizador: Adam</li>
+            <li>Learning rate: 0.001</li>
+            <li>Pérdida: sparse_categorical_crossentropy (etiquetas enteras 0–9)</li>
+            <li>Métrica: accuracy</li>
+            <li>Batch size: 32</li>
+            <li>Validación: 10%</li>
+            <li>Épocas: 11</li>
+            <li>Umbral mínimo de confianza: 0.25</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Entrenamiento del modelo</h2>
+        <p>Durante el entrenamiento se obtienen las siguientes curvas:</p>
+        <img src="perdida_precision.png" alt="Curvas de entrenamiento">
+        <p>
+            Como se aprecia, el modelo converge rápidamente y alcanza alta precisión tanto en
+            entrenamiento como validación.
+        </p>
+    </section>
+
+    <section>
+        <h2>Pipeline de visión por computadora</h2>
+        <h3>1) Detección del tablero</h3>
+        <p>Se detecta el contorno cuadrado más grande de la imagen.</p>
+
+        <h3>2) Warp (corrección de perspectiva)</h3>
+        <p>
+            Se transforma la imagen para que el tablero quede perfectamente recto y de vista superior.
+        </p>
+
+        <h3>3) Segmentación de celdas</h3>
+        <p>Se divide en 9×9 celdas idénticas.</p>
+
+        <h3>4) Clasificación</h3>
+        <p>Las celdas se transforman a 28×28 y se pasan por la CNN para identificar el dígito.</p>
+    </section>
+
+    <section>
+        <h2>Resolución del Sudoku</h2>
+        <p>
+            Con los dígitos detectados se alimenta un algoritmo de backtracking que rellena las
+            casillas vacías hasta alcanzar una solución válida completa.
+        </p>
+    </section>
+
+    <section id="desarrollo-main">
+        <h2>Desarrollo del `main`</h2>
+        <h3>Estructura principal de `main.ipynb`</h3>
+        <ul>
+            <li><strong>Carga de datos:</strong> lectura de <code>Incautación_de_Estupefacientes.csv</code> con comprobación de existencia.</li>
+            <li><strong>Limpieza y normalización:</strong> renombrado de columnas, conversión de tipos, tratamiento de valores faltantes y normalización numérica.</li>
+            <li><strong>Feature engineering:</strong> codificación one-hot para variables categóricas, creación de columnas relevantes y eliminación de fuga de variables.</li>
+            <li><strong>Clustering y EDA:</strong> K-Means, análisis PCA y visualizaciones para entender agrupamientos.</li>
+            <li><strong>Modelado:</strong> comparación entre KNN, SVM, RandomForest, XGBoost y MLP (TensorFlow), con métricas y curvas ROC.</li>
+            <li><strong>Evaluación y guardado:</strong> reportes de clasificación, matrices de confusión y resúmenes guardados para inspección.</li>
+        </ul>
+
+        <h3>Salida esperada</h3>
+        <ul>
+            <li>Gráficos de distribución y clustering.</li>
+            <li>Matrices de confusión y reportes de clasificación en las celdas correspondientes.</li>
+            <li>Fichero resumen generado (por ejemplo <code>resumen_estupefacientes.csv</code>) con estadísticas rápidas.</li>
+        </ul>
+
+        <h3>Consejos de mejora</h3>
+        <ul>
+            <li>Modulariza el notebook: extrae funciones de limpieza, features y modelado a un script <code>utils.py</code> para reutilizar desde otros notebooks.</li>
+            <li>Añade control de versiones de datos (hash o fecha) para reproducibilidad.</li>
+            <li>Usa pipelines de scikit-learn y <code>ColumnTransformer</code> para aplicar transformaciones reproducibles.</li>
+            <li>Guarda modelos y scalers entrenados en <code>.pkl</code> o <code>.joblib</code> para evaluciones rápidas.</li>
+            <li>Incluye una celda final que resuma las métricas clave y exporte los resultados importantes automáticamente.</li>
+        </ul>
+
+        <p>Si quieres, puedo extraer automáticamente fragmentos representativos de <code>main.ipynb</code> y añadirlos al blog (por ejemplo: la celda de carga, la celda de preprocesado y la de comparación de modelos). ¿Quieres que lo haga?</p>
+
+        <h3>Conclusiones del análisis en <code>main.ipynb</code></h3>
+        <p>
+            Fuera de contexto: el objetivo del análisis realizado en <code>main.ipynb</code> fue reproducir y explicar
+            cómo se obtuvieron los resultados mostrados. Se buscó analizar el desempeño de cada modelo sobre la
+            base de datos, identificar el departamento con más incautaciones de estupefacientes y determinar cuál
+            fue el mejor modelo según las métricas usadas (precisión, recall, F1 y AUC). El notebook contiene
+            tablas, matrices de confusión y gráficas que contrastan el rendimiento de cada modelo y justifican la
+            selección del modelo final para el informe.
+        </p>
+        <p>
+            En particular, el análisis presenta:
+        </p>
+        <ul>
+            <li>Comparación de métricas por modelo (KNN, SVM, RandomForest, XGBoost, MLP).</li>
+            <li>Visualizaciones que muestran la distribución de incautaciones por departamento.</li>
+            <li>Resumen y fichero generado con estadísticas por departamento (por ejemplo, el departamento con más incautaciones).</li>
+            <li>Recomendaciones sobre el mejor modelo según la métrica objetivo y posibles mejoras.</li>
+        </ul>
+
+        <h3>Interpretación de las figuras clave</h3>
+        <p><strong>Agrupación K-Means (PCA):</strong> Esta figura proyecta las observaciones a dos componentes principales y colorea cada punto según el cluster asignado por K‑Means (k=3). Su propósito es explorar la estructura de los datos en un espacio de baja dimensión: permite comprobar si existen grupos naturales, medir la compactación y separación de clusters, y detectar observaciones atípicas. En el gráfico se observa una concentración de puntos en una región (indicio de variables con escala dominante) y algunos puntos alejados que podrían ser outliers o registros con valores extremos. Esta información es útil para decidir normalización/estandarización de variables, ajustar el número de clusters y decidir estrategias de limpieza o _feature engineering_ antes del modelado.</p>
+        <img src="agrupacion.png" alt="ROC Curves" style="max-width:800px">
+        <p><strong>Conteo de Departamentos Seleccionados:</strong> El histograma/barras muestra la frecuencia de incautaciones por departamento para los departamentos elegidos. Sirve para entender el desequilibrio de las clases geográficas y priorizar análisis posteriores (por ejemplo, qué departamentos concentran la mayor cantidad de eventos). Un desbalance marcado (un departamento muy por encima del resto) sugiere aplicar muestreo estratificado, técnicas de balanceo (oversampling/undersampling) o ponderar clases en los modelos para evitar sesgos. Además, esta visualización es fundamental para informes y toma de decisiones operativas (identificar zonas con mayor incidencia).</p>
+        <img src="conteo_departamento.png" alt="ROC Curves" style="max-width:800px">
+        <p>En resumen, ambas figuras forman parte del EDA (análisis exploratorio): la primera ayuda a entender la estructura interna y la adecuación de clustering, la segunda muestra la distribución geográfica de la variable objetivo y guía decisiones sobre muestreo, validación y comunicación de resultados.</p>
+
+    </section>
+
+    <section>
+        <h2>Resultados por modelo</h2>
+        <p>Resumen de métricas y visualizaciones generadas por <code>main.ipynb</code>. Sustituye los valores y archivos por las salidas reales del notebook.</p>
+
+        <h3>KNN</h3>
+        <ul>
+            <li><strong>ROC AUC:</strong> 0.9335</li>
+            <li><strong>Imagen matriz de confusión:</strong></li>
+        </ul>
+        <img src="Mc_Knn.png" alt="Confusion Matrix KNN" style="max-width:600px">
+
+        <h3>SVM</h3>
+        <ul>
+            <li><strong>ROC AUC:</strong> 0.5468</li>
+        </ul>
+        <img src="Mc_svm.png" alt="Confusion Matrix SVM" style="max-width:600px">
+
+        <h3>RandomForest</h3>
+        <ul>
+            <li><strong>ROC AUC:</strong> 0.9994</li>
+        </ul>
+        <img src="Mc_arbol.png" alt="Confusion Matrix RandomForest" style="max-width:600px">
+
+        <h3>XGBoost</h3>
+        <ul>
+            <li><strong>ROC AUC:</strong> 0.9998</li>
+        </ul>
+        <img src="Mc_Xgboost.png" alt="Confusion Matrix XGBoost" style="max-width:600px">
+
+        <h3>MLP (TensorFlow)</h3>
+        <ul>
+            <li><strong>ROC AUC:</strong> 0.9999</li>
+        </ul>
+        <img src="Mc_mlp.png" alt="Confusion Matrix MLP" style="max-width:600px">
+
+        <h3>Curvas ROC</h3>
+        <p>Curva ROC comparativa entre modelos (archivo recomendado: <code>roc_models.png</code>).</p>
+        <img src="curva.png" alt="ROC Curves" style="max-width:800px">
+
+        <h2>Conclusiones</h2>
+        <p>
+            Una combinación de redes neuronales convolucionales y visión por computadora permite resolver
+            un problema real de forma completamente automatizada. Este sistema puede integrarse con cámaras
+            en tiempo real, aplicaciones web, móviles o GUI interactivas.
+        </p>
+    </section>
+
+</div>
+
+<footer>
+    Proyecto de Reconocimiento de Sudokus con CNN – © 2025
+</footer>
+
+</body>
+</html>
